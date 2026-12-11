@@ -1,5 +1,5 @@
 ### EX8 Web Scraping On E-commerce platform using BeautifulSoup
-### DATE: 
+### DATE:20-11-2026
 ### AIM: To perform Web Scraping on Amazon using (beautifulsoup) Python.
 ### Description: 
 <div align = "justify">
@@ -74,6 +74,88 @@ else:
 
 ```
 
+### COMPLETE CODE:
+```
+
+import requests
+from bs4 import BeautifulSoup
+import matplotlib.pyplot as plt
+import re
+# Function to scrape products from Snapdeal
+def get_snapdeal_products(search_query):
+    url = f'https://www.snapdeal.com/search?keyword={search_query.replace(" ", "%20")}'
+    headers = {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) '
+                      'AppleWebKit/537.36 (KHTML, like Gecko) '
+                      'Chrome/117.0.0.0 Safari/537.36'
+    }
+    response = requests.get(url, headers=headers)
+    products_data = []
+    if response.status_code == 200:
+        soup = BeautifulSoup(response.content, 'html.parser')
+        products = soup.find_all('div', {'class': 'product-tuple-listing'})
+        for product in products:
+            title = product.find('p', {'class': 'product-title'})
+            price = product.find('span', {'class': 'product-price'})
+            rating = product.find('p', {'class': 'product-rating-count'})  # Assuming rating is shown with style attribute
+            product_name = title.text.strip()
+            product_rating = rating
+            product_price=price.get_text()
+            products_data.append({
+                    'Product': product_name,
+                    'Price': product_price,
+                    'Rating': product_rating
+                })
+
+            print(f'Product: {product_name}')
+            print(f'Price: ₹{product_price}')
+            print(f'Rating Count: {product_rating}')
+            print('---')
+    else:
+        print('Failed to retrieve content')
+    return products_data
+
+
+# Function to visualize the scraped data
+def visualize_product_data(products):
+    if products:
+        product_names = [product['Product'][:25] + '...' if len(product['Product']) > 25 else product['Product']
+                         for product in products]
+        product_prices = [product['Price'] for product in products]
+
+        # Creating the bar chart
+        plt.figure(figsize=(12, 8))
+        plt.barh(product_names, product_prices, color='skyblue')
+        plt.xlabel('Price (INR)')
+        plt.ylabel('Product')
+        plt.title('Prices of Products on Snapdeal')
+        plt.tight_layout()
+        plt.show()
+    else:
+        print('No products to display.')
+
+
+
+# Main function
+if __name__ == "__main__":
+    search_query = input('Enter product to search on Snapdeal: ')
+    products = get_snapdeal_products(search_query)
+    visualize_product_data(products)
+```
+
 ### Output:
 
+<img width="923" height="513" alt="image" src="https://github.com/user-attachments/assets/9f84d237-3f75-40ae-b0fa-5dfa9d588321" />
+
+<img width="940" height="515" alt="image" src="https://github.com/user-attachments/assets/4a8bf849-cecf-4432-bfd9-5b4f41df8814" />
+
+<img width="936" height="517" alt="image" src="https://github.com/user-attachments/assets/c12695a0-3209-4afa-9b39-d3adde5e229d" />
+
+<img width="921" height="337" alt="image" src="https://github.com/user-attachments/assets/fa4cc4cc-1d3c-43c0-8146-9b2190316b0e" />
+
+<img width="792" height="523" alt="image" src="https://github.com/user-attachments/assets/7236a033-955b-4d41-ae72-6eb0f5a6a7d8" />
+
+
 ### Result:
+
+Thus, the Web Scraping on Amazon using (beautifulsoup) Python was performed successfully.
